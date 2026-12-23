@@ -12,7 +12,6 @@ body{margin:0;background:#000;color:#fff;font:1.25rem/1.6 Impact,'Anton',sans-se
 main{max-width:800px;margin:auto;padding:calc(1rem + env(safe-area-inset-top)) 1rem 7rem}
 img{display:block;width:100%;height:auto}
 #description{white-space:pre-line}
-button{position:fixed;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom));font:inherit;color:#fff;background:#000;border:2px solid #fff;border-radius:99px;padding:.4rem 1rem}
 .flake{position:fixed;top:-2em;z-index:-1;pointer-events:none;color:#fff;animation:fall linear infinite}
 @keyframes fall{to{transform:translateY(115vh) rotate(180deg)}}
 @media (prefers-reduced-motion:reduce){.flake{display:none}}
@@ -33,7 +32,6 @@ input{font:inherit;padding:.4rem .8rem;margin:.3rem;border:2px solid #fff;border
     <p id="description">Write your description here.</p>
   </div>
 </main>
-<button id="music">♫ Play music</button>
 <audio id="song" src="song.mp3" loop></audio>
 
 <script>
@@ -42,9 +40,12 @@ document.getElementById('gate').onsubmit = async e => {
   e.preventDefault();
   const msg = document.getElementById('msg');
   msg.textContent = 'Opening…';
+  const song = document.getElementById('song');
+  song.muted = true;
+  song.play().catch(() => {});
   try {
     const res = await fetch('locked.bin', {cache: 'no-cache'});
-    if (!res.ok) { msg.textContent = 'Upload locked.bin to your site.'; return; }
+    if (!res.ok) { song.pause(); msg.textContent = 'Upload locked.bin to your site.'; return; }
     const d = new Uint8Array(await res.arrayBuffer());
     const pw = new TextEncoder().encode(document.getElementById('pw').value.trim());
     const base = await crypto.subtle.importKey('raw', pw, 'PBKDF2', false, ['deriveKey']);
@@ -55,7 +56,10 @@ document.getElementById('gate').onsubmit = async e => {
     document.getElementById('pic').src = URL.createObjectURL(new Blob([img], {type: 'image/jpeg'}));
     document.getElementById('gate').hidden = true;
     document.getElementById('content').hidden = false;
+    song.currentTime = 0;
+    song.muted = false;
   } catch {
+    song.pause();
     msg.textContent = 'That password didn’t work. Try again.';
   }
 };
@@ -76,18 +80,6 @@ for (let i = 0; i < 35; i++) {
   document.body.appendChild(f);
 }
 
-// Music: starts on the first tap
-const song = document.getElementById('song');
-const btn = document.getElementById('music');
-let touched = false;
-function start(){ song.play().catch(() => btn.textContent = 'Add song.mp3'); }
-song.onplay = () => btn.textContent = '❚❚ Pause music';
-song.onpause = () => btn.textContent = '♫ Play music';
-document.addEventListener('click', e => {
-  if (e.target === btn) song.paused ? start() : song.pause();
-  else if (!touched) start();
-  touched = true;
-});
 </script>
 </body>
 </html>
