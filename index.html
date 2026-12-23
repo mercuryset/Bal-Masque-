@@ -15,19 +15,24 @@ img{display:block;width:75%;height:auto} /* picture size: lower = smaller */
 .flake{position:fixed;top:-2em;z-index:-1;pointer-events:none;color:#fff;animation:fall linear infinite}
 @keyframes fall{to{transform:translateY(115vh) rotate(180deg)}}
 @media (prefers-reduced-motion:reduce){.flake{display:none}}
-#gate{text-align:center;padding-top:25vh}
+#gate:not([hidden]){display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:75vh;text-align:center}
 input{font:inherit;padding:.4rem .8rem;margin:.3rem;border:2px solid #fff;border-radius:8px;background:#000;color:#fff}
+h1{font-weight:400;font-size:clamp(2.5rem,12vw,4.5rem);text-align:center;margin:0 0 1rem}
+body:not(.open) .flake{display:none} /* snow only after the password */
+#gate input{width:min(16rem,80%);box-sizing:border-box;text-align:center}
+#gate p{margin:.5rem 0}
 </style>
 </head>
 <body>
 <main>
   <form id="gate">
-    <p>Enter the password to see my creations</p>
+    <p>Enter password</p>
     <input id="pw" type="password" autocapitalize="none" autocorrect="off" aria-label="Password" required>
     <input type="submit" value="Enter">
     <p id="msg" role="status"></p>
   </form>
   <div id="content" hidden>
+    <h1>Bal Masqué</h1>
     <img id="pic" alt="My creation">
     <p id="description">Write your description here.</p>
   </div>
@@ -56,6 +61,8 @@ document.getElementById('gate').onsubmit = async e => {
     document.getElementById('pic').src = URL.createObjectURL(new Blob([img], {type: 'image/jpeg'}));
     document.getElementById('gate').hidden = true;
     document.getElementById('content').hidden = false;
+    document.title = 'Bal Masqué';
+    document.body.classList.add('open');
     song.currentTime = 0;
     song.muted = false;
   } catch {
