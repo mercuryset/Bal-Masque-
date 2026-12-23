@@ -1,2 +1,2 @@
-# Bal-Masque-
+# Bal-Masqué-
 Creations
